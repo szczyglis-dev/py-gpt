@@ -241,6 +241,12 @@ You can use an Ollama instance for embeddings. In ``Config -> Settings -> Indexe
 The Ollama endpoint is inherited from the global ``OLLAMA_API_BASE`` configuration, so it does not need to be repeated in embedding ``**kwargs``. The ``Global embeddings provider **kwargs`` and ``Global embeddings provider ENV vars`` fields are available in the Embeddings **Advanced** group only for optional overrides. The common ``Embeddings timeout`` setting applies to embedding requests and defaults to 60 seconds.
 
 
+Using AssetFeed embeddings
+``````````````````````````
+
+`AssetFeed <https://assetfeed.com/models/embeddings>`_ provides the ``assetfeed/assetfeed-embed-v1`` embedding model through an OpenAI-compatible API. To use it, add a custom provider in ``Config -> Settings -> Custom providers`` with a provider name (for example ``AssetFeed``), the API base URL ``https://api.assetfeed.com/api/v1/models`` (PyGPT appends ``/embeddings``) and your AssetFeed API key (create one at https://assetfeed.com/api-keys; free accounts get 100 credits a month). Then open ``Config -> Settings -> Indexes / RAG -> Embeddings``, select this provider as the global ``Embeddings provider`` and add a row for it in ``Default embedding models`` with the model ``assetfeed/assetfeed-embed-v1``. The model returns 1024-dimensional vectors; PyGPT does not send a ``dimensions`` value, so the default size is used. A request accepts up to 64 inputs; the default LlamaIndex embedding batch is 10 texts, which stays under that limit. After changing the embeddings provider, re-index your data.
+
+
 Other providers and LlamaIndex-based modes
 ``````````````````````````````````````````
 
