@@ -1272,6 +1272,10 @@ You can use an Ollama instance for embeddings. Open `Config -> Settings -> Index
 
 The Ollama endpoint is inherited from the global `OLLAMA_API_BASE` configuration, so it does not need to be repeated in embedding `**kwargs`. `Global embeddings provider **kwargs` and `Global embeddings provider ENV vars` are available in the Embeddings **Advanced** group only for optional overrides. The common `Embeddings timeout` setting applies to embedding requests and defaults to 60 seconds.
 
+**Using AssetFeed embeddings**
+
+[AssetFeed](https://assetfeed.com/models/embeddings) provides the `assetfeed/assetfeed-embed-v1` embedding model through an OpenAI-compatible API. To use it, add a custom provider in `Config -> Settings -> Custom providers` with the API base URL `https://api.assetfeed.com/api/v1/models` and your AssetFeed API key (create one at https://assetfeed.com/api-keys; free accounts get 100 credits a month). Then open `Config -> Settings -> Indexes / RAG -> Embeddings`, select this provider as the global `Embeddings provider` and set `assetfeed/assetfeed-embed-v1` as its default embedding model. The model returns 1024-dimensional vectors by default (512 and 256 are also available), and a request can contain up to 64 inputs. After changing the embeddings provider, re-index your data.
+
 ### Other providers and LlamaIndex-based modes
 
 PyGPT can route the same model differently depending on the selected work mode and provider integration. In normal `Chat`, built-in providers can use their native SDKs when enabled, while local or third-party services can use OpenAI-compatible endpoints. RAG-backed Chat and other workflows that rely on LlamaIndex use the model's configured LlamaIndex provider/wrapper; provider-specific agent runtimes can use their own integration path.
