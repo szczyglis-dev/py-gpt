@@ -112,9 +112,10 @@ MODEL_REASONING_EFFORTS: Dict[Tuple[str, str], Tuple[str, ...]] = {
     ("x_ai", "grok-4.6"): ("low", "medium", "high"),
     ("x_ai", "grok-4.6-latest"): ("low", "medium", "high"),
 
-    # MiniMax Chat Completions: M3 ignores effort; Flash always thinks.
+    # MiniMax Chat Completions: M4 and Flash support five levels of adaptive thinking.
     ("minimax", "MiniMax-M3.1-Flash"): ("low", "medium", "high", "xhigh", "max"),
     ("minimax", "MiniMax-M3"): (),
+    ("minimax", "MiniMax-M4"): ("low", "medium", "high", "xhigh", "max"),
 
     # DeepSeek API
     ("deepseek_api", "deepseek-v4-flash"): ("low", "high", "max"),

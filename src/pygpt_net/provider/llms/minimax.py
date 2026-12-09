@@ -61,10 +61,12 @@ class MiniMaxLLM(BaseLLM):
                 "id": model_id,
                 "name": model_id,
                 "ctx": 1000000,
-                "tokens": 524288 if model_id == "MiniMax-M3.1-Flash" else 0,
+                "tokens": max_output,
                 "input": ["text", "image", "video"],
                 "tool_calls": True,
-                "reasoning_effort": model_id == "MiniMax-M3.1-Flash",
+                "reasoning_effort": model_id in ("MiniMax-M3.1-Flash", "MiniMax-M4"),
             }
-            for model_id in ("MiniMax-M3.1-Flash", "MiniMax-M3")
+            for model_id, max_output in (
+                ("MiniMax-M3.1-Flash", 524288), ("MiniMax-M3", 0), ("MiniMax-M4", 262144)
+            )
         ]

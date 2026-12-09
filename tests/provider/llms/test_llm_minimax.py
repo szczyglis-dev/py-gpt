@@ -90,10 +90,11 @@ class TestMiniMax(unittest.TestCase):
 
     def test_catalog_and_importer(self):
         ids = [item["id"] for item in self.provider.get_models(self.window)]
-        self.assertEqual(ids, ["MiniMax-M3.1-Flash", "MiniMax-M3"])
+        self.assertEqual(ids, ["MiniMax-M3.1-Flash", "MiniMax-M3", "MiniMax-M4"])
         self.assertEqual([key for key, value in self.catalog.items() if value["provider"] == "minimax"], ids)
         self.assertEqual(self.model().ctx, 1000000)
         self.assertEqual(self.model().tokens, 524288)
+        self.assertEqual(self.model("MiniMax-M4").tokens, 262144)
         self.assertTrue(self.provider.is_openai_compatible())
         self.window.core.llm.get_provider_name.return_value = "MiniMax"
         importer = Importer(self.window)
@@ -141,6 +142,16 @@ class TestMiniMax(unittest.TestCase):
                     self.assertEqual(body["reasoning_effort"], effort)
                 self.assertTrue(body["stream"])
         self.assertNotIn("none", get_model_efforts(self.model()))
+
+    def test_m4_effort_on_the_wire(self):
+        model = self.model("MiniMax-M4")
+        self.assertEqual(tuple(get_model_efforts(model)), ("low", "medium", "high", "xhigh", "max"))
+        for effort in ("low", "medium", "high", "xhigh", "max"):
+            with self.subTest(effort=effort):
+                self.values["model.reasoning_effort"] = effort
+                _, body = self.send(model, stream=True)
+                self.assertEqual(body["model"], "MiniMax-M4")
+                self.assertEqual(body["reasoning_effort"], effort)
 
     def test_m3_legacy_and_custom_ids(self):
         for model_id in ("MiniMax-M3", "MiniMax-M2.7", "my-custom-model"):

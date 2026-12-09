@@ -35,6 +35,21 @@
             "reasoning_effort": false,
             "tool_calls": true
         },
+        "MiniMax-M4": {
+            "id": "MiniMax-M4",
+            "name": "MiniMax-M4",
+            "mode": ["chat", "agent", "agent_llama", "agent_openai", "expert"],
+            "ctx": 1000000,
+            "tokens": 262144,
+            "default": false,
+            "input": ["text", "image", "video"],
+            "output": ["text"],
+            "extra": {},
+            "imported": false,
+            "provider": "minimax",
+            "reasoning_effort": true,
+            "tool_calls": true
+        },
         "claude-fable-5": {
             "id": "claude-fable-5",
             "name": "claude-fable-5",
