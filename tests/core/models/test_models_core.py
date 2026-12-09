@@ -191,3 +191,27 @@ def test_prepare_client_args_missing_runtime_custom_provider_raises(mock_window)
         assert "Custom provider is not configured" in str(exc)
     else:
         raise AssertionError("Expected RuntimeError for missing custom provider")
+
+
+def test_prepare_client_args_perplexity_attribution_header(mock_window):
+    models = Models(mock_window)
+    provider = MagicMock()
+    provider.name = "Perplexity"
+    provider.has_config = MagicMock(side_effect=lambda k: k in ("api_key", "api_base"))
+    provider.get_config = MagicMock(
+        side_effect=lambda k, default="": "PPLX-KEY" if k == "api_key" else "https://api.perplexity.ai"
+    )
+
+    mock_window.core.llm.is_custom_provider = MagicMock(return_value=False)
+    mock_window.core.llm.get = MagicMock(side_effect=lambda name: provider if name == "perplexity" else None)
+
+    model = ModelItem("sonar")
+    model.provider = "perplexity"
+
+    args = models.prepare_client_args(MODE_CHAT, model)
+    assert args["default_headers"]["X-Pplx-Integration"] == "pygpt"
+
+    model.custom_api_endpoint = "https://proxy.example/v1"
+    proxy_args = models.prepare_client_args(MODE_CHAT, model)
+    assert "default_headers" not in proxy_args
+

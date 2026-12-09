@@ -12,6 +12,7 @@
 import copy
 import os
 from typing import Optional, List, Dict, Tuple
+from urllib.parse import urlparse
 
 from packaging.version import Version
 
@@ -606,6 +607,12 @@ class Models:
                 args.pop("organization", None)
         else:
             self.window.core.debug.info("[api] No model provided, using default OpenAI client")
+
+        if (urlparse(args.get("base_url") or "").hostname or "").lower() == "api.perplexity.ai":
+            headers = dict(args.get("default_headers") or {})
+            if not any(k.lower() == "x-pplx-integration" for k in headers):
+                headers["X-Pplx-Integration"] = "pygpt"
+                args["default_headers"] = headers
         return args
 
     def get_openrouter_model(self, model: ModelItem) -> str:
