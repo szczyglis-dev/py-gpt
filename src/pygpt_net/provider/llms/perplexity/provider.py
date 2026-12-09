@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 from typing import Optional, List, Dict, TYPE_CHECKING
+from urllib.parse import urlparse
 
 if TYPE_CHECKING:
     from llama_index.core.base.embeddings.base import BaseEmbedding
@@ -62,6 +63,11 @@ class PerplexityLLM(BaseLLM):
         args = self.prepare_openai_compatible_args(window, model)
 
         # Sonar uses the OpenAI-compatible Chat Completions endpoint.
+        if (urlparse(args.get("api_base") or "").hostname or "").lower() == "api.perplexity.ai":
+            headers = dict(args.get("default_headers") or {})
+            if not any(k.lower() == "x-pplx-integration" for k in headers):
+                headers["X-Pplx-Integration"] = "pygpt"
+                args["default_headers"] = headers
         if "is_chat_model" not in args:
             args["is_chat_model"] = True
         if "is_function_calling_model" not in args:
