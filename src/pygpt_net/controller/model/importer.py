@@ -486,6 +486,7 @@ class Importer:
                             "x_ai",
                             "forge",
                             "edenai",
+                            "iteracompute",
                         }
                         and "tool_calls" not in model
                     )
