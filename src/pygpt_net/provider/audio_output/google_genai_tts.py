@@ -18,6 +18,15 @@ from .base import BaseProvider
 from pygpt_net.provider.core.model.compat import version_at_least
 
 
+_DEFAULT_GEMINI_TTS = "gemini-3.8-flash-lite-tts"
+_LEGACY_GEMINI_TTS = "gemini-2.5-flash-preview-tts"
+_GEMINI_TTS_UPGRADES = {
+    _LEGACY_GEMINI_TTS: _DEFAULT_GEMINI_TTS,
+    "gemini-2.5-pro-preview-tts": "gemini-3.8-flash-tts",
+    "gemini-3.1-flash-tts-preview": _DEFAULT_GEMINI_TTS,
+}
+
+
 class GoogleGenAITextToSpeech(BaseProvider):
     def __init__(self, *args, **kwargs):
         """
@@ -54,10 +63,10 @@ class GoogleGenAITextToSpeech(BaseProvider):
         self.plugin.add_option(
             "google_genai_tts_model",
             type="text",
-            value="gemini-2.5-flash-preview-tts",
+            value="",
             label="Model",
             tab="google_genai_tts",
-            description="Specify Gemini TTS model, e.g.: gemini-2.5-flash-preview-tts or gemini-2.5-pro-preview-tts",
+            description="Leave empty for the backend default, or enter a Gemini TTS model ID.",
         )
         self.plugin.add_option(
             "google_genai_tts_voice",
@@ -82,16 +91,24 @@ class GoogleGenAITextToSpeech(BaseProvider):
         client = self.plugin.window.core.api.google.get_client()
 
         # Resolve path where audio should be written
-        path = self.prepare_output_path()
+        path = self.prepare_output_path("wav")
 
-        # Validate/select model
-        model = self.plugin.get_option_value("google_genai_tts_model") or "gemini-2.5-flash-preview-tts"
-        model = self._normalize_model_name(model)
+        # The Gemini Developer API shutdown does not apply to other backends.
+        config = self.plugin.window.core.llm
+        base_url = os.getenv("GOOGLE_GEMINI_BASE_URL", "").rstrip("/")
+        native = not config.get_config("google", "use_vertex", False) and (
+            not base_url or base_url == "https://generativelanguage.googleapis.com"
+        )
+        default_model = _DEFAULT_GEMINI_TTS if native else _LEGACY_GEMINI_TTS
+        configured = self.plugin.get_option_value("google_genai_tts_model")
+        model = self._normalize_model_name(configured or default_model)
+        if native:
+            model = _GEMINI_TTS_UPGRADES.get(model, model)
         if model not in self.allowed_models and not (
                 "tts" in model.lower()
                 and version_at_least(model, "gemini-", (2, 5))
         ):
-            model = "gemini-2.5-flash-preview-tts"
+            model = default_model
 
         # Validate/select voice
         voice = self.plugin.get_option_value("google_genai_tts_voice") or "Kore"
@@ -106,6 +123,11 @@ class GoogleGenAITextToSpeech(BaseProvider):
             # Fail fast if SDK is missing or incompatible
             raise RuntimeError("google.genai SDK is not available. Please install/update Google GenAI SDK.") from ex
 
+        if native and model in _GEMINI_TTS_UPGRADES.values():
+            options = {"http_options": types.HttpOptions(api_version="v1beta")}
+        else:
+            options = {"temperature": 0.8}
+
         gen_config = types.GenerateContentConfig(
             response_modalities=["AUDIO"],
             speech_config=types.SpeechConfig(
@@ -115,7 +137,7 @@ class GoogleGenAITextToSpeech(BaseProvider):
                     )
                 )
             ),
-            temperature=0.8,  # balanced default; keep configurable later if needed
+            **options,
         )
 
         # Perform TTS request
@@ -125,20 +147,17 @@ class GoogleGenAITextToSpeech(BaseProvider):
             config=gen_config,
         )
 
-        # Extract PCM bytes from the first candidate/part
-        pcm = self._extract_pcm_bytes(response)
-
-        # Persist as standard WAV (PCM 16-bit, mono, 24 kHz)
-        self._save_wav(path, pcm, channels=1, rate=24000, sample_width=2)
+        audio = self._extract_audio_bytes(response)
+        self._save_wav(path, audio, channels=1, rate=24000, sample_width=2)
 
         return str(path)
 
-    def _extract_pcm_bytes(self, response) -> bytes:
+    def _extract_audio_bytes(self, response) -> bytes:
         """
-        Extract PCM bytes from generate_content response.
+        Extract audio bytes from a generate_content response.
 
         :param response: Google GenAI response object
-        :return: raw PCM byte data
+        :return: WAV or raw PCM bytes
         """
         # Defensive extraction to support minor SDK variations
         data = None
@@ -168,7 +187,7 @@ class GoogleGenAITextToSpeech(BaseProvider):
         if isinstance(data, (bytes, bytearray)):
             return bytes(data)
         if isinstance(data, str):
-            # Fallback: treat as base64-encoded PCM
+            # Fallback: treat as base64-encoded audio
             return base64.b64decode(data)
 
         # Last resort: try bytes() cast
@@ -186,10 +205,10 @@ class GoogleGenAITextToSpeech(BaseProvider):
             sample_width: int = 2
     ):
         """
-        Save raw PCM bytes to a WAV file.
+        Save WAV audio, wrapping older headerless PCM if necessary.
 
         :param filename: output WAV file path
-        :param pcm_bytes: raw PCM byte data
+        :param pcm_bytes: complete WAV file or raw PCM bytes
         :param channels: number of audio channels (1=mono, 2=stereo)
         :param rate: sample rate in Hz (e.g., 24000)
         :param sample_width: sample width in bytes (e.g., 2 for 16-bit)
@@ -197,7 +216,12 @@ class GoogleGenAITextToSpeech(BaseProvider):
         # Ensure parent directory exists
         os.makedirs(os.path.dirname(filename), exist_ok=True)
 
-        # Write PCM payload as WAV
+        # Gemini 3.8 TTS returns WAV by default; don't wrap the RIFF header.
+        if pcm_bytes.startswith(b"RIFF") and pcm_bytes[8:12] == b"WAVE":
+            with open(filename, "wb") as wav_file:
+                wav_file.write(pcm_bytes)
+            return
+
         with wave.open(filename, "wb") as wf:
             wf.setnchannels(channels)
             wf.setsampwidth(sample_width)  # bytes per sample (2 -> 16-bit)
