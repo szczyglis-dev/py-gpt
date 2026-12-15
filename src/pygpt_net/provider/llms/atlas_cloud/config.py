@@ -15,7 +15,7 @@ def setup() -> dict:
                 "type": "str",
                 "default": "",
                 "secret": True,
-                "urls": {"API Keys": "https://console.atlascloud.ai/api-keys"},
+                "urls": {"API Keys": "https://console.atlascloud.ai/api-keys?utm_source=github&utm_medium=link&utm_campaign=py-gpt"},
             },
             "api_base": {
                 "type": "str",
