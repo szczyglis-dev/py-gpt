@@ -550,6 +550,21 @@
           }
         }
       }
+    },
+    {
+      "name": "health-vietnam",
+      "display_name": "Health Vietnam",
+      "description": "Zero-auth Streamable HTTP MCP providing read-only WHO Asia-Pacific clinical calculators (BMI, waist-height, BMR, pediatric growth, eGFR), clinical guides, and Vietnam healthcare directory/job tools (non-diagnostic, educational).",
+      "publisher": "Health Vietnam",
+      "homepage": "https://github.com/healthvietnam/healthvietnam.com",
+      "config": {
+        "mcpServers": {
+          "health-vietnam": {
+            "url": "https://healthvietnam.com/mcp",
+            "type": "http"
+          }
+        }
+      }
     }
   ]
 }
