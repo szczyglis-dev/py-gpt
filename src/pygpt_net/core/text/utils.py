@@ -115,7 +115,7 @@ def elide_filename(name_or_path: str, max_len: int = 45, ellipsis: str = "...", 
         tail = stem[-1:] if len(stem) > 1 else ""
         # if ext is too long, trim it (rare edge case)
         ext_trim = ext[: max(0, max_len - len(head) - len(ellipsis) - len(tail))]
-        out = f"{head}{ellipsis}{tail}{ext_trim}"
+        out = f"{head}{ellipsis}{tail}{ext_trim}"[:max_len]
         return os.path.join(dirpart, out) if keep_dir else out
 
     # compute available budget for visible stem parts
