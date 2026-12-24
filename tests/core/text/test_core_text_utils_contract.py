@@ -48,3 +48,12 @@ def test_elide_filename_tiny_or_nonpositive_limits_are_deterministic():
     tiny = elide_filename("abcdef.txt", max_len=5)
     assert tiny.startswith("a...")
     assert len(tiny) <= 5
+
+
+def test_elide_filename_limits_shorter_than_marker_and_both_ends():
+    path = os.path.join("folder", "abcdef.txt")
+    for marker in ("...", "[omitted]"):
+        for limit in range(1, 6):
+            short = elide_filename(path, max_len=limit, ellipsis=marker)
+            assert 0 < len(short) <= limit
+            assert elide_filename(path, max_len=limit, ellipsis=marker, keep_dir=True) == os.path.join("folder", short)
