@@ -17,15 +17,17 @@ from agents import (
     ModelProvider,
     ModelSettings,
     OpenAIChatCompletionsModel,
+    OpenAIResponsesModel,
     set_tracing_disabled,
 )
 
 from pygpt_net.core.types import MODE_AGENT_OPENAI
 from pygpt_net.item.model import ModelItem
+from pygpt_net.provider.llms.xindu.config import uses_responses as xindu_uses_responses
 
 
 class CustomModelProvider(ModelProvider):
-    def __init__(self, client: AsyncOpenAI):
+    def __init__(self, client: AsyncOpenAI, provider_id: str = ""):
         """
         Custom Model Provider for OpenAI agents
 
@@ -33,9 +35,12 @@ class CustomModelProvider(ModelProvider):
         """
         super().__init__()
         self.client = client
+        self.provider_id = provider_id
         set_tracing_disabled(True)
 
     def get_model(self, model_name: str | None) -> Model:
+        if xindu_uses_responses(self.provider_id, model_name):
+            return OpenAIResponsesModel(model=model_name, openai_client=self.client)
         return OpenAIChatCompletionsModel(model=model_name, openai_client=self.client)
 
 
@@ -90,7 +95,7 @@ def get_custom_model_provider(window, model: ModelItem) -> CustomModelProvider:
     """
     args = window.core.models.prepare_client_args(MODE_AGENT_OPENAI, model)
     client = AsyncOpenAI(**args)
-    return CustomModelProvider(client)
+    return CustomModelProvider(client, provider_id=model.provider)
 
 def get_client(window, model: ModelItem) -> AsyncOpenAI:
     """

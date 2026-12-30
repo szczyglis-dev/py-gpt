@@ -39,6 +39,7 @@ from pygpt_net.provider.api.reasoning import (
 
 from pygpt_net.item.attachment import AttachmentItem
 from pygpt_net.item.preset import PresetItem
+from pygpt_net.provider.llms.xindu.config import uses_responses as xindu_uses_responses
 from .utils import append_unique_urls, extract_response_urls
 
 
@@ -827,6 +828,12 @@ class Responses:
         """
         if mode == MODE_COMPUTER:
             return True  # required, even if agent plugin active
+
+        if model is not None and xindu_uses_responses(model.provider, model.id):
+            return (
+                mode in self.RESPONSES_ALLOWED_MODES
+                and (parent_mode or mode) in self.RESPONSES_ALLOWED_MODES
+            )
 
         allowed = False  # default is not to use responses API
         if model is not None:
