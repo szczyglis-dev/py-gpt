@@ -133,6 +133,11 @@ There is built-in support for those LLM providers:
 * ``OpenRouter``
 * ``Perplexity``
 * ``xAI`` (native SDK)
+* ``Xindu`` (`Get an API key <https://xindu.xyz>`_)
+
+For Xindu, enter your key in ``Config -> Settings -> API Keys -> Xindu`` or set
+``XINDU_API_KEY``. Select Xindu in ``Config -> Models -> Import`` to load your
+available model IDs. The default base URL is ``https://xindu.xyz/v1``.
 
 Custom providers (OpenAI-compatible)
 ------------------------------------

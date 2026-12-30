@@ -14,6 +14,7 @@ from typing import List, Dict, Any, Optional
 
 from pygpt_net.core.types import MODE_AGENT_LLAMA, MODE_AGENT_OPENAI
 from pygpt_net.item.model import ModelItem
+from pygpt_net.provider.llms.xindu.config import uses_responses as xindu_uses_responses
 from pygpt_net.provider.agents.base import BaseAgent
 
 
@@ -221,7 +222,7 @@ class Provider:
         # the explicit PyGPT client so previous_response_id and Responses tools
         # continue to work. OpenAI-compatible third-party endpoints keep the
         # Chat Completions compatibility path used by PyGPT.
-        if model.provider in ("openai", "azure_openai"):
+        if model.provider in ("openai", "azure_openai") or xindu_uses_responses(model.provider, model_id):
             return OpenAIResponsesModel(
                 model=model_id,
                 openai_client=client,

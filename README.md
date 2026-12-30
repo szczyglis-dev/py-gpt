@@ -342,6 +342,10 @@ Here, you can add or manage API keys for any supported provider.
 
 - **OpenAI:** Obtain your API key by registering on the OpenAI website: https://platform.openai.com and navigating to https://platform.openai.com/account/api-keys.
 - **Anthropic, Google, xAI, Perplexity, OpenRouter, etc.:** Follow similar steps on their respective platforms.
+- **Xindu:** [Get an API key](https://xindu.xyz) and enter it in the Xindu tab, or set `XINDU_API_KEY`.
+  In `Config -> Models -> Import`, select Xindu to list the models your key can access.
+  The default API base is `https://xindu.xyz/v1`. The model `gpt-6.3-astra` uses Responses.
+  Other models, including `claude-opus-5-6` and `gemini-4-argon`, use Chat Completions.
 
 For a local or other OpenAI-compatible model, you can configure credentials per model in
    ``Config -> Models -> Editor`` using ``API base`` and ``API key``. This avoids having to
@@ -1198,6 +1202,7 @@ There is built-in support for those LLM providers:
 - `OpenRouter`
 - `Perplexity`
 - `xAI` (native SDK)
+- `Xindu`
 
 ## Custom providers (OpenAI-compatible)
 

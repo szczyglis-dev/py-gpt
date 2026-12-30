@@ -544,7 +544,7 @@ class Models:
         llm = self.window.core.llm
         openai_provider = llm.get("openai")
         args = {}
-        if openai_provider is not None:
+        if openai_provider is not None and (model is None or model.provider != "xindu"):
             args["api_key"] = openai_provider.get_config("api_key")
             organization = openai_provider.get_config("organization")
             if organization:
@@ -601,6 +601,16 @@ class Models:
                 args["base_url"] = custom_api_endpoint
             if custom_api_key or custom_api_endpoint:
                 self.window.core.debug.info("[api] Applying model-specific API configuration")
+
+            if model.provider == "xindu":
+                from pygpt_net.provider.llms.xindu.config import API_BASE
+
+                # Do not let a missing key or an empty endpoint fall back to OpenAI.
+                key = (args.get("api_key") or "").strip()
+                if not key:
+                    raise ValueError("A Xindu API key is required.")
+                args["api_key"] = key
+                args["base_url"] = args.get("base_url") or API_BASE
 
             if model.provider != "openai":
                 args.pop("organization", None)
