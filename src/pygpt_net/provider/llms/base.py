@@ -586,17 +586,27 @@ class BaseLLM(LocaleDomain):
         :param window: window instance
         :return: list of models
         """
-        items: List[Dict] = []
         try:
             client = self.get_client(window)
             models_list = client.models.list()
-            if models_list.data:
-                items.extend(
-                    {"id": item.id, "name": item.id} for item in models_list.data
-                )
         except Exception as e:
-            window.core.debug.log(e)
-        return items
+            # SDK exceptions may include the upstream response or request details.
+            window.core.debug.log(f"Could not list models for {self.id}: {type(e).__name__}")
+            return []
+
+        # Some gateways return an HTTP 200 error alongside a stale catalog.
+        if getattr(models_list, "error", None) is not None:
+            return []
+        rows = getattr(models_list, "data", None)
+        if not isinstance(rows, list):
+            return []
+        items = {}
+        for row in rows:
+            model_id = row.get("id") if isinstance(row, dict) else getattr(row, "id", None)
+            if isinstance(model_id, str) and model_id.strip():
+                model_id = model_id.strip()
+                items[model_id] = {"id": model_id, "name": model_id}
+        return list(items.values())
 
     def inject_llamaindex_http_clients(self, args: dict, cfg) -> dict:
         import httpx
