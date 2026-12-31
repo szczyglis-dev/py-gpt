@@ -486,6 +486,7 @@ class Importer:
                             "x_ai",
                             "forge",
                             "edenai",
+                            "lxmone",
                         }
                         and "tool_calls" not in model
                     )

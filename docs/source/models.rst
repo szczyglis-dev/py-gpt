@@ -127,6 +127,7 @@ There is built-in support for those LLM providers:
 * ``HuggingFace Router`` (wrapper for OpenAI compatible ChatCompletions)
 * ``LiteLLM``
 * ``Local models`` (OpenAI API compatible)
+* ``lxmone.xyz``
 * ``Mistral AI``
 * ``Ollama``
 * ``OpenAI`` (native SDK)
