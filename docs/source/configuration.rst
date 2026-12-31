@@ -152,6 +152,13 @@ Eden AI
 
 * ``API Endpoint``: Sets the Eden AI base URL used for requests. Change it only when your deployment requires another compatible endpoint. Default: ``https://api.edenai.run/v3``.
 
+lxmone.xyz
+^^^^^^^^^^
+
+* ``API Key``: Supplies the credential used to authenticate lxmone.xyz requests. The ``LXMONE_API_KEY`` environment variable can also be used as a fallback.
+
+* ``API Base URL``: Sets the lxmone.xyz OpenAI-compatible base URL used for requests. Default: ``https://lxmone.xyz/v1``. The ``LXMONE_API_BASE`` environment variable can also be used as a fallback.
+
 Jev
 ^^^
 
